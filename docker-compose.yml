@@ -1,0 +1,167 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: ./health-api
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - samba-data:/app/data
+      - certs:/certs
+      - blockchain-build:/app/../blockchain/build
+    environment:
+      - NODE_ENV=production
+      - GMAIL_USER=benzartiahmedyassine@gmail.com
+      - GMAIL_PASS=zmfg wdhx nebe qiar
+      - PORT=5000
+      - BLOCKCHAIN_URL=http://blockchain:8545
+    healthcheck:
+      test: ['CMD', 'curl', '-fk', 'http://localhost:5000']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - irm-network
+  blockchain:
+    build:
+      context: ./blockchain
+      dockerfile: Dockerfile
+    ports:
+      - "7545:8545"
+    environment:
+      - MNEMONIC=myth like bonus scare over problem client lizard pioneer submit female collect
+    volumes:
+      - blockchain-build:/app/build
+    healthcheck:
+      test: ['CMD', 'curl', '-f', '-X', 'POST', '-H', 'Content-Type: application/json', '--data', '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":1}', 'http://localhost:8545']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - irm-network
+  web:
+    build:
+      context: ./health-frontend/health-data-dapp
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ['CMD', 'curl', '-fk', 'http://localhost:3000/']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      - backend
+      - blockchain
+    networks:
+      - irm-network
+  ai:
+    build:
+      context: ./ml_model
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5001"
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:5001/']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - irm-network
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - C:/irm-portable/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9090/-/healthy']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - irm-network
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"  
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - C:/irm-portable/grafana-data/dashboards:/etc/grafana/provisioning/dashboards
+      - C:/irm-portable/grafana-data/alertmanager.yml:/etc/grafana/provisioning/alerting/alertmanager.yml
+      - C:/irm-portable/grafana-data/datasources:/etc/grafana/provisioning/datasources
+    environment:
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.gmail.com:587
+      - GF_SMTP_USER=benzartiahmedyassine@gmail.com
+      - GF_SMTP_PASSWORD=yncc lfph ylxs rjuq
+      - GF_SMTP_FROM_ADDRESS=benzartiahmedyassine@gmail.com
+      - GF_FEATURE_TOGGLES_ENABLE=ngalert
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/api/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - irm-network
+  jenkins:
+   build:
+    context: ./jenkins
+    dockerfile: Dockerfile
+   ports:
+    - "8080:8080"
+    - "50000:50000"
+   volumes:
+    - C:/irm-portable/jenkins:/var/jenkins_home
+    - /var/run/docker.sock:/var/run/docker.sock
+    - C:/irm-portable/jenkins/entrypoint.sh:/usr/local/bin/entrypoint.sh
+   healthcheck:
+    test: ['CMD', 'curl', '-f', 'http://localhost:8080/login']
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 30s
+   networks:
+    - irm-network
+volumes:
+  samba-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: C:/irm-portable/samba-data
+  certs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: C:/irm-portable/certs
+  blockchain-build:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: C:/irm-portable/blockchain/build
+  prometheus-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: C:/irm-portable/prometheus-data
+  grafana-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: C:/irm-portable/grafana-data
+networks:
+  irm-network:
+    driver: bridge

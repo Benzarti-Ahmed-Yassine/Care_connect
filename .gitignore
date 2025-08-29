@@ -1,0 +1,93 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Node/JS
+node_modules/
+**/node_modules/
+**/dist/
+**/build/
+**/.cache/
+**/.next/
+**/coverage/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.env.*
+
+# Logs & temp
+*.log
+logs/
+/tmp/
+*.tmp
+
+# Data & binaries
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+*.pickle
+*.model
+*.h5
+*.ckpt
+*.onnx
+*.bin
+*.tar
+*.gz
+*.zip
+*.7z
+*.csv
+*.parquet
+*.feather
+
+# Project-specific large/volatile dirs
+samba-data/
+prometheus-data/
+grafana-data/
+jenkins-data/
+jenkins/logs/
+jenkins/workspace/
+jenkins/plugins/**/*.jpi
+jenkins/war/
+jenkins/caches/
+jenkins/updates/
+jenkins/secrets/
+
+# Firebase
+.firebase/
+firebase-debug.log
+
+# Certs/Secrets
+certs/
+**/*.key
+**/*.pem
+**/*.crt
+*.not-so-secret
+
+# Frontend artifacts
+health-frontend/**/build/
+health-frontend/**/dist/
+health-frontend/**/.cache/
+health-frontend/**/coverage/
+
+# Docker
+**/.docker/
+**/docker-data/
+
+# Source maps (if too large/noisy)
+**/*.map
+
+# Ignore local notebooks checkpoints
+.ipynb_checkpoints/
+
+# Misc
+api_monitor.log

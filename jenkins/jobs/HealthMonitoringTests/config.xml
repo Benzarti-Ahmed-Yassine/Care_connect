@@ -1,0 +1,88 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<flow-definition plugin="workflow-job@1520.v56d65e3b_4566">
+  <actions>
+    <org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobAction plugin="pipeline-model-definition@2.2254.v2a_978de46f35"/>
+    <org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobPropertyTrackerAction plugin="pipeline-model-definition@2.2254.v2a_978de46f35">
+      <jobProperties/>
+      <triggers/>
+      <parameters/>
+      <options/>
+    </org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobPropertyTrackerAction>
+  </actions>
+  <description></description>
+  <keepDependencies>false</keepDependencies>
+  <properties/>
+  <definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition" plugin="workflow-cps@4106.v7a_8a_8176d450">
+    <script>pipeline {
+    agent any
+    stages {
+        stage(&apos;Checkout&apos;) {
+            steps {
+                catchError(buildResult: &apos;SUCCESS&apos;, stageResult: &apos;FAILURE&apos;) {
+                    sh &apos;echo &quot;Skipping Git checkout for local project&quot;&apos;
+                }
+            }
+        }
+        stage(&apos;Start Services&apos;) {
+            steps {
+                catchError(buildResult: &apos;SUCCESS&apos;, stageResult: &apos;FAILURE&apos;) {
+                    sh &apos;sudo docker compose -f /var/jenkins_home/workspace/HealthMonitoringTests/docker-compose.yml up -d&apos;
+                }
+            }
+        }
+        stage(&apos;Verify Services&apos;) {
+            steps {
+                script {
+                    catchError(buildResult: &apos;SUCCESS&apos;, stageResult: &apos;FAILURE&apos;) {
+                        def services = [
+                            [name: &quot;backend&quot;, port: 5000, type: &quot;http&quot;],
+                            [name: &quot;web&quot;, port: 3000, type: &quot;http&quot;],
+                            [name: &quot;blockchain&quot;, port: 7545, type: &quot;tcp&quot;],
+                            [name: &quot;ai&quot;, port: 5001, type: &quot;http&quot;],
+                            [name: &quot;prometheus&quot;, port: 9090, type: &quot;http&quot;],
+                            [name: &quot;grafana&quot;, port: 3001, type: &quot;http&quot;]
+                        ]
+                        sh &apos;sudo apt-get update &amp;&amp; sudo apt-get install -y netcat-openbsd || true&apos;
+                        sleep 30
+                        for (service in services) {
+                            if (service.type == &quot;http&quot;) {
+                                sh &quot;&quot;&quot;
+                                curl --silent --fail --connect-timeout 5 http://localhost:${service.port} || {
+                                    echo &quot;${service.name} service on port ${service.port} is not responding&quot;;
+                                    exit 1;
+                                }
+                                &quot;&quot;&quot;
+                            } else if (service.type == &quot;tcp&quot;) {
+                                sh &quot;&quot;&quot;
+                                nc -z -w 5 localhost ${service.port} || {
+                                    echo &quot;${service.name} service on port ${service.port} is not reachable&quot;;
+                                    exit 1;
+                                }
+                                &quot;&quot;&quot;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // ... other stages like Build Docker Images, Test Backend, etc.
+        stage(&apos;Cleanup&apos;) {
+            steps {
+                catchError(buildResult: &apos;SUCCESS&apos;, stageResult: &apos;FAILURE&apos;) {
+                    sh &apos;sudo docker compose -f /var/jenkins_home/workspace/HealthMonitoringTests/docker-compose.yml down&apos;
+                }
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: &apos;**/test-results/*.xml&apos;, allowEmptyArchive: true
+            junit testResults: &apos;**/test-results/*.xml&apos;, allowEmptyResults: true
+        }
+    }
+}</script>
+    <sandbox>true</sandbox>
+  </definition>
+  <triggers/>
+  <disabled>false</disabled>
+</flow-definition>

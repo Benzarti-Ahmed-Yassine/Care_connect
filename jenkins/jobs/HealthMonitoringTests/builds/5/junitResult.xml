@@ -1,0 +1,10 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<result plugin="junit@1322.v1556dc1c59a_f">
+  <suites/>
+  <duration>0.0</duration>
+  <skipOldReports>false</skipOldReports>
+  <startTime>-1</startTime>
+  <stdioRetention>NONE</stdioRetention>
+  <keepTestNames>false</keepTestNames>
+  <keepProperties>false</keepProperties>
+</result>
